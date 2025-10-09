@@ -1,41 +1,44 @@
-import { useState } from "react";
+import {useState} from "react";
 import PLANTS from "./data";
-import PlantList from "./components/plants_list_comp";
-import Cart from "./components/cart_update";
+import Cart from "./components/cart/Cart";
+import Plants from "./componenents/plants/Plants";
 export default function App() {
-  const [cart, new_cart] = useState([]);
+  const [cart, cart_use] = useState([]);
   const add_cart = (plant) => {
-    new_cart((previous_cart_item) => {
-      const existing = previous_cart_item.find((item) => item.id === plant.id);
-      if (existing) {
-        return previous_cart_item.map((item) =>
+    const exists = cart.find((i) => i.id === plant.id);
+    if (exists) {
+      cart_use(
+        cart.map((item) =>
           item.id === plant.id
             ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      } else{
-        return [...previous_cart_item, { ...plant, quantity: 1 }];
-      }
-    });
+            : item,
+        ),
+      );
+    } else {
+      const item = { ...plant, quantity: 1 };
+      cart_use([...cart, item]);
+    }
   };
-  const quantity_update = (id, amount) => {
-    new_cart((previous_cart_item) =>
-      previous_cart_item
-        .map((item)=>
-          item.id === id
-            ? { ...item,quantity:item.quantity+amount}:item
+  const remove_item_in_cart = (remove_item) => {
+    cart_use(
+      cart
+        .map((item) =>item.id===remove_item.id?{ ...item,quantity:item.quantity-1}:item,
         )
-        .filter((item)=>item.quantity>0)
+        .filter((item) =>item.quantity> 0),
     );
   };
+
   return (
-    <div className="app">
+    <>
       <h1>Proper Plants</h1>
-      <div className="container">
-        <div className="plants-section">
-          <h2>Plants</h2>
-          <PlantList plants={PLANTS} add_cart={add_cart}/>
-        </div><Cart cart={cart} quantity_update={quantity_update}/></div>
-    </div>
+      <main>
+        <Plants plants={PLANTS} add_cart={add_cart} />
+        <Cart
+          cart={cart}
+          remove_item_in_cart={remove_item_in_cart}
+          add_cart={add_cart}
+        />
+      </main>
+    </>
   );
 }
